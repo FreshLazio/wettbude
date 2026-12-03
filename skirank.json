@@ -1,0 +1,15 @@
+{
+  "info": "Vorgabe-Stärke für das Ski-Modell: ungefähre Weltcup-Reihenfolge pro Disziplin (Saison 2025/26). Wird mit den Resultaten dieser Saison gemischt. Nachnamen genügen.",
+  "m": {
+    "Abfahrt": ["Odermatt", "von Allmen", "Monney", "Paris", "Crawford", "Hemetsberger", "Rogentin", "Kriechmayr", "Sejersted", "Alexander", "Haaser", "Bennett", "Schieder", "Casse", "Murisier", "Babinsky", "Allegre", "Alliod", "Sarrazin", "Cochran-Siegle"],
+    "Super-G": ["Odermatt", "Haaser", "von Allmen", "Monney", "Paris", "Sejersted", "Kriechmayr", "Hemetsberger", "Rogentin", "Crawford", "Bennett", "Murisier", "Casse", "Babinsky", "Jocher", "Sarrazin", "Allegre", "Alexander", "Franzoni", "Schieder"],
+    "Riesenslalom": ["Odermatt", "Braathen", "Meillard", "Haaser", "Kristoffersen", "Brennsteiner", "Steen Olsen", "McGrath", "Feurstein", "Zubcic", "Tumler", "Verdu", "Murisier", "Kranjec", "Schwarz", "Nef", "Borsotti", "Vinatzer", "Sala", "Radamus"],
+    "Slalom": ["Noel", "Meillard", "Braathen", "McGrath", "Strasser", "Kristoffersen", "Steen Olsen", "Yule", "Rassat", "Zenhaeusern", "Feller", "Vinatzer", "Gstrein", "Haugan", "Amiez", "Jakobsen", "Ford", "Popov", "Sala", "Matt"]
+  },
+  "w": {
+    "Abfahrt": ["Goggia", "Brignone", "Huetter", "Vonn", "Johnson", "Delago", "Suter", "Venier", "Gut-Behrami", "Stuhec", "Ledecka", "Ortlieb", "Puchner", "Weidle", "Gauche", "Aicher", "Curtoni", "Lie", "Mowinckel", "Flury"],
+    "Super-G": ["Brignone", "Goggia", "Huetter", "Robinson", "Vonn", "Gut-Behrami", "Ledecka", "Suter", "Bassino", "Rast", "Curtoni", "Venier", "Puchner", "Aicher", "Delago", "Lie", "Gauche", "Stuhec", "Johnson", "Ortlieb"],
+    "Riesenslalom": ["Brignone", "Robinson", "Hector", "Rast", "Shiffrin", "Gut-Behrami", "Stjernesund", "Bassino", "Ljutic", "Moltzan", "Colturi", "Hrovat", "Truppe", "Lie", "Grenier", "Della Mea", "Holdener", "Aicher", "Goggia", "Ledecka"],
+    "Slalom": ["Shiffrin", "Rast", "Holdener", "Liensberger", "Ljutic", "Duerr", "Moltzan", "Swenn Larsson", "Truppe", "Gisin", "St-Germain", "Hrovat", "Huber", "Aicher", "Gallhuber", "Lysdahl", "Wallner", "Popovic", "Sterz", "Bucik"]
+  }
+}

@@ -1025,7 +1025,39 @@ const DISC = { 'Downhill': 'Abfahrt', 'Super-G': 'Super-G', 'Giant Slalom': 'Rie
 const DNF = { Slalom: 0.24, Riesenslalom: 0.15, 'Super-G': 0.08, Abfahrt: 0.05 };
 const title = (s) => s.toLowerCase().replace(/(^|[\s.-])\S/g, (x) => x.toUpperCase());
 
-// Modell: Stärke aus der Reihenfolge der Favoriten (Flashscore-Position vor dem Rennen).
+// Stärke statt Startnummer (Flashscore liefert vor dem Rennen nur die Startreihenfolge):
+// Weltcup-Punkte aus der Vorgabe-Rangliste (skirank.json, letzte Saison) plus Punkte aus den Rennen dieser Saison,
+// die im Speicher stehen (gleiche Disziplin voll, verwandte Disziplin halb). Ergebnis: Reihenfolge 1, 2, 3, ...
+const WCP = [100, 80, 60, 50, 45, 40, 36, 32, 29, 26, 24, 22, 20, 18, 16, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1];
+let skiRank = {};
+try { skiRank = JSON.parse(fs.readFileSync(path.join(DIR, 'skirank.json'), 'utf8')); } catch {}
+const skN = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z ]/g, ' ').replace(/ue/g, 'u').replace(/ae/g, 'a').replace(/oe/g, 'o').replace(/\s+/g, ' ').trim();
+const skSurname = (n) => skN(String(n).split(/\s+/).filter((t) => !/^[A-ZÀ-Ý]\.$/.test(t)).join(' '));
+const skSame = (a, b) => a === b || a.endsWith(' ' + b) || b.endsWith(' ' + a);
+const KIN = { Abfahrt: 'Super-G', 'Super-G': 'Abfahrt', Riesenslalom: 'Slalom', Slalom: 'Riesenslalom' };
+function skiOrder(ath, disc, men) {
+  const list = skiRank[men ? 'm' : 'w']?.[disc] || [], kin = skiRank[men ? 'm' : 'w']?.[KIN[disc]] || [];
+  const pts = new Map(ath.map((a) => [a.id, 0]));
+  const sur = new Map(ath.map((a) => [a.id, skSurname(a.n)]));
+  // Vorgabe: volle Punkte in der Disziplin, ein Drittel aus der verwandten
+  for (const [L, w] of [[list, 1.6], [kin, 0.5]]) {
+    L.forEach((name, i) => { const k = skN(name); for (const a of ath) if (skSame(sur.get(a.id), k)) pts.set(a.id, pts.get(a.id) + w * (WCP[i] || 0)); });
+  }
+  // Diese Saison: gefahrene Rennen im Speicher (letzte 60 Tage), neuere zählen mehr
+  const now = Date.now();
+  for (const e of store.values()) {
+    if (e.sport !== 'ski' || !e.done || !e.ranks || e.lg !== (men ? 'ski.m' : 'ski.w') || now - e.start > 60 * DAY) continue;
+    const w = e.disc === disc ? 1 : e.disc === KIN[disc] ? 0.4 : 0.15;
+    for (const a of ath) {
+      const r = e.ranks[a.id];
+      if (Number.isFinite(r) && r <= 30) pts.set(a.id, pts.get(a.id) + w * WCP[r - 1]);
+    }
+  }
+  // Ohne Punkte: hinten, untereinander nach Startnummer
+  return ath.slice().sort((a, b) => pts.get(b.id) - pts.get(a.id) || a.seed - b.seed).map((a, i) => ({ ...a, seed: pts.get(a.id) > 0 ? i + 1 : Math.max(i + 1, 25 + i) }));
+}
+
+// Modell: Stärke aus der Reihenfolge der Favoriten (skiOrder).
 // Plackett-Luce mit Gumbel-Zufall, dazu Ausfälle; die Liste wird bis 70 Läufer mit «Rest des Feldes» aufgefüllt.
 // Quote = 0.88 / Wahrscheinlichkeit (12 % Marge wie bei Siegerwetten üblich), als «Modellquote» angeschrieben.
 function skiModel(ath, disc) {
@@ -1181,9 +1213,9 @@ async function skiSweep() {
         src: {},
       };
       // Modell nur vor dem Start neu rechnen, und nur wenn sich die Startliste geändert hat
-      const sig = 'v2|' + ath.map((a) => a.id + a.seed).join(); // v2 = Modellversion, bei Änderungen am Modell erhöhen
+      const sig = 'v3|' + ath.map((a) => a.id + a.seed).join(); // v3 = Modellversion, bei Änderungen am Modell erhöhen
       if (r.state === 'pre') {
-        const model = old?.skiSig === sig && old.src?.skiModel ? old.src.skiModel : skiModel(ath, disc);
+        const model = old?.skiSig === sig && old.src?.skiModel ? old.src.skiModel : skiModel(skiOrder(ath, disc, mt[3] === 'Men'), disc);
         ev.src.skiModel = model;
         // Ein Anbieter pro Rennen: Unibet für die Märkte, die es anbietet, Modell nur für fehlende Märkte
         const real = kambiMarkets(K, r, mt[3] === 'Men', disc, ath);
